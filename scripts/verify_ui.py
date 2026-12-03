@@ -38,7 +38,8 @@ errors = []
 results = []
 
 def check(name, actual, expected):
-    ok = str(actual).strip() == str(expected).strip()
+    norm = lambda v: str(v).replace("\u00a0", " ").strip()
+    ok = norm(actual) == norm(expected)
     results.append((ok, name, actual, expected))
     return ok
 

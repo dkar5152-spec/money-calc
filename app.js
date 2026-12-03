@@ -16,7 +16,7 @@
     return Math.min(max, Math.max(min, v));
   };
 
-  // 만원 단위 → "6억 2,000만 원"
+  // 만원 단위 → "6억 2,000만 원" (숫자와 '원' 사이는 줄바꿈되지 않게 묶음)
   function won(manwon) {
     const v = Math.round(manwon);
     if (!isFinite(v)) return "–";
@@ -26,7 +26,7 @@
     const parts = [];
     if (eok) parts.push(eok.toLocaleString("ko-KR") + "억");
     if (rest) parts.push(rest.toLocaleString("ko-KR") + "만");
-    return parts.join(" ") + " 원";
+    return parts.join(" ") + "\u00A0원";
   }
 
   // 원 단위 표시
@@ -218,6 +218,7 @@
     firstTime: $("#firstTime"),
     newlyWed: $("#newlyWed"),
     hasChild: $("#hasChild"),
+    multiChild: $("#multiChild"),
     newborn: $("#newborn"),
     rate: $("#rate"),
     rateLabel: $("#rateLabel"),
@@ -297,9 +298,9 @@
 
     /* --- 내집마련 디딤돌 --- */
     {
-      const incomeLimit = o.newlyWed ? 8500 : (o.firstTime || o.hasChild ? 7000 : 6000);
-      const priceLimit = o.newlyWed || o.hasChild ? 60000 : 50000;
-      const limit = o.newlyWed || o.hasChild ? 32000 : o.firstTime ? 24000 : 20000;
+      const incomeLimit = o.newlyWed ? 8500 : (o.firstTime || o.multiChild ? 7000 : 6000);
+      const priceLimit = o.newlyWed || o.multiChild ? 60000 : 50000;
+      const limit = o.newlyWed || o.multiChild ? 32000 : o.firstTime ? 24000 : 20000;
       const ltv = o.firstTime ? (o.region === "local" ? 0.8 : 0.7) : 0.7;
       const rateTable = pickTerm(DIP_RATE, years);
       const bracket = o.income <= 2000 ? 0 : o.income <= 4000 ? 1 : o.income <= 7000 ? 2 : 3;
@@ -358,7 +359,7 @@
 
     /* --- 보금자리론 --- */
     {
-      const incomeLimit = o.newlyWed ? 8500 : o.hasChild ? 9000 : 7000;
+      const incomeLimit = o.multiChild ? 10000 : o.hasChild ? 9000 : o.newlyWed ? 8500 : 7000;
       const limit = o.firstTime ? 42000 : 36000;
       const rate = BOGUM_RATE[Math.min(50, Math.max(10, years))] || 5.2;
       const reasons = [];
@@ -396,6 +397,7 @@
     const income = num(money.income, 0, 0, 30000);
     const firstTime = money.firstTime.checked;
     const newlyWed = money.newlyWed.checked;
+    const multiChild = money.multiChild.checked;
     const newborn = money.newborn.checked;
     const rate = num(money.rate, 4, 1, 10);
     const term = parseInt(money.term.value, 10) || 30;
@@ -434,7 +436,7 @@
 
     /* 정책대출 */
     const products = policyProducts({
-      region, price, income, firstTime, newlyWed, hasChild: hasChildFinal, newborn, term,
+      region, price, income, firstTime, newlyWed, hasChild: hasChildFinal, multiChild, newborn, term,
     });
     const usable = products.filter((p) => p.ok && p.amount > 0).sort((a, b) => a.rate - b.rate);
     // 정책대출이 은행 금리보다 쌀 때만 추천 구성에 넣는다.
@@ -532,7 +534,7 @@
     }).join("");
 
     lastMoney = {
-      price, cash, region, income, firstTime, newlyWed, hasChild: hasChildFinal, newborn,
+      price, cash, region, income, firstTime, newlyWed, hasChild: hasChildFinal, multiChild, newborn,
       rate, term, downPct, midPct,
       ltv, cap, bankLimit, dsrLimit, tax, etc, cost, down, mid, rest, totalNeed,
       loanNeed, financed, unfinanced, needCash, monthly, policyAmount, bankAmount, best,
@@ -861,6 +863,7 @@
         money.firstTime.checked = true;
         money.newlyWed.checked = false;
         money.hasChild.checked = false;
+        money.multiChild.checked = false;
         money.newborn.checked = false;
         if (money.priceRange) money.priceRange.value = 60000;
         calcMoney();
