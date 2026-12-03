@@ -396,7 +396,6 @@
     const income = num(money.income, 0, 0, 30000);
     const firstTime = money.firstTime.checked;
     const newlyWed = money.newlyWed.checked;
-    const hasChild = money.hasChild.checked;
     const newborn = money.newborn.checked;
     const rate = num(money.rate, 4, 1, 10);
     const term = parseInt(money.term.value, 10) || 30;
@@ -431,7 +430,6 @@
     const dsrLimit = income > 0 ? principalFromPayment((income / 12) * 0.4, rate, term) : Infinity;
     const effectiveBankLimit = Math.min(bankLimit, dsrLimit);
     const usedBank = Math.min(loanNeed, effectiveBankLimit);
-    const shortage = Math.max(0, loanNeed - effectiveBankLimit);
     const needCash = totalNeed - usedBank;
 
     /* 정책대출 */
