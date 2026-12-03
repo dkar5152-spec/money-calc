@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# 검색엔진 수집 허용 (계산기·가이드 전체 공개)
+Sitemap: https://dkar5152-spec.github.io/money-calc/sitemap.xml
